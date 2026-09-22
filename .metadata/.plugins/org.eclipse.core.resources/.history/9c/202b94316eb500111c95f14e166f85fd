@@ -1,0 +1,5 @@
+package com.urbanglide.gateway.filter;
+
+public class AuthenticationFilter {
+
+}

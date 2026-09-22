@@ -1,0 +1,5 @@
+package com.urbanglide.ride.controller;
+
+public class RideController {
+
+}

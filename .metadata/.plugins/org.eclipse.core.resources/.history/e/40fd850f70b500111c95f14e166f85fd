@@ -1,0 +1,5 @@
+package com.urbanglide.payment.entity;
+
+public class PaymentTransaction {
+
+}

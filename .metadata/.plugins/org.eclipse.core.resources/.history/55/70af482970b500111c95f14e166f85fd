@@ -1,0 +1,5 @@
+package com.urbanglide.payment.repository;
+
+public class PaymentRepository {
+
+}

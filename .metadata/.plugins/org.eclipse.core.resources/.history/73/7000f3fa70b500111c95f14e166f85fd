@@ -1,0 +1,5 @@
+package com.urbanglide.ride.entity;
+
+public class Ride {
+
+}

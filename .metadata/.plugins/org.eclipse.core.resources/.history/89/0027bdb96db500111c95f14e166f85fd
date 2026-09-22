@@ -1,0 +1,5 @@
+package com.urbanglide.auth.util;
+
+public class JwtUtil {
+
+}
