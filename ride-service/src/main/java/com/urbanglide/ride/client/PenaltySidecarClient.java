@@ -3,6 +3,7 @@ package com.urbanglide.ride.client;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -16,6 +17,7 @@ public class PenaltySidecarClient {
 
     public PenaltySidecarClient(@Value("${penalty.sidecar.url:http://127.0.0.1:8093}") String sidecarUrl) {
         this.restClient = RestClient.builder()
+                .requestFactory(new SimpleClientHttpRequestFactory())
                 .baseUrl(sidecarUrl)
                 .build();
     }

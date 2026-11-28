@@ -115,14 +115,35 @@ class SidecarHandler(BaseHTTPRequestHandler):
             return
         self._send_json(404, {"error": "Not found"})
 
+    def _read_request_body(self) -> bytes:
+        transfer_encoding = self.headers.get("Transfer-Encoding", "").lower()
+        if "chunked" in transfer_encoding:
+            chunks = []
+            while True:
+                size_line = self.rfile.readline().strip()
+                if not size_line:
+                    break
+                chunk_size = int(size_line.split(b";")[0], 16)
+                if chunk_size == 0:
+                    while True:
+                        trailer = self.rfile.readline()
+                        if trailer in (b"\r\n", b"\n", b""):
+                            break
+                    break
+                chunks.append(self.rfile.read(chunk_size))
+                self.rfile.readline()
+            return b"".join(chunks)
+
+        length = int(self.headers.get("Content-Length", "0"))
+        return self.rfile.read(length) if length > 0 else b"{}"
+
     def do_POST(self):
         if self.path != "/evaluate":
             self._send_json(404, {"error": "Not found"})
             return
-        length = int(self.headers.get("Content-Length", "0"))
-        raw = self.rfile.read(length) if length > 0 else b"{}"
+        raw = self._read_request_body()
         try:
-            payload = json.loads(raw.decode("utf-8"))
+            payload = json.loads((raw or b"{}").decode("utf-8"))
         except json.JSONDecodeError:
             self._send_json(400, {"error": "Invalid JSON body"})
             return

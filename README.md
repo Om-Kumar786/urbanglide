@@ -42,6 +42,15 @@ Helper scripts are provided in the `urbanglide/` directory:
 ./test-e2e.sh
 ```
 
+### Run with Docker Compose (Full Stack + Sidecar)
+*(Stop local `./stop-services.sh` first so ports `8080`–`8084` and `8761` are free.)*
+```bash
+docker compose up --build -d
+docker compose ps
+docker compose down
+```
+`penalty-sidecar` uses `network_mode: "service:ride-service"` so it shares `ride-service`'s `127.0.0.1` network namespace just like a Kubernetes Pod sidecar.
+
 ---
 
 ## 📡 API Flow & Endpoints
