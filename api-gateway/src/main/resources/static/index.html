@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrbanGlide API Gateway | Microservices Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: rgba(18, 24, 38, 0.75);
+      --bg-card-hover: rgba(28, 36, 56, 0.85);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(99, 102, 241, 0.3);
+      --primary: #6366f1;
+      --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(217, 70, 239, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(6, 182, 212, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+      font-size: 28px;
+    }
+
+    .brand h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+    }
+
+    .badge-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 12px var(--accent-emerald);
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.15); }
+    }
+
+    /* Hero Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--primary-gradient);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-glow);
+      box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .metric-card:hover::before {
+      opacity: 1;
+    }
+
+    .metric-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-val {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-sub {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Section Title */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Services Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+    }
+
+    .service-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      background: var(--bg-card-hover);
+      transform: translateY(-3px);
+    }
+
+    .service-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .service-name {
+      font-size: 1.15rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .service-port {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .service-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .route-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 0.85rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .route-path {
+      color: var(--accent-cyan);
+      font-weight: 500;
+    }
+
+    .route-target {
+      color: #c084fc;
+    }
+
+    .service-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.8125rem;
+    }
+
+    .auth-badge {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+
+    .auth-badge.protected {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .auth-badge.public {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Interactive Playground */
+    .playground-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2rem;
+      backdrop-filter: blur(16px);
+      margin-bottom: 3.5rem;
+    }
+
+    .playground-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .playground-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    .step-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .step-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      color: #fff;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .console-panel {
+      display: flex;
+      flex-direction: column;
+      background: #040711;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 480px;
+    }
+
+    .console-header {
+      background: #0d1322;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .console-title {
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .console-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background: #ff5f56; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #27c93f; }
+
+    .console-body {
+      flex: 1;
+      padding: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #38bdf8;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Routes Table */
+    .table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      margin-bottom: 3.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 1rem 1.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 1.1rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .code-text {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div class="logo-badge">⚡</div>
+        <div>
+          <h1>UrbanGlide API Gateway</h1>
+          <p>Centralized Microservices Entrypoint & JWT Security Layer</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <div class="badge">
+          <div class="badge-pulse"></div>
+          <span>Gateway Active (Port 8080)</span>
+        </div>
+        <div class="badge">
+          <span>Eureka: <strong style="color: var(--accent-emerald);">Registered</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Metrics -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Gateway Port</div>
+        <div class="metric-val" style="color: var(--accent-cyan);">8080</div>
+        <div class="metric-sub">Reverse Proxy & Load Balancer</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Registered Services</div>
+        <div class="metric-val" id="services-count" style="color: var(--accent-emerald);">5</div>
+        <div class="metric-sub">Connected via Netflix Eureka</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Security Scheme</div>
+        <div class="metric-val" style="color: #c084fc;">JWT + HMAC</div>
+        <div class="metric-sub">Role & User header propagation</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Payment Security</div>
+        <div class="metric-val" style="color: var(--accent-amber);">AES-256</div>
+        <div class="metric-sub">Digital Envelope Encryption</div>
+      </div>
+    </div>
+
+    <!-- Microservices Section -->
+    <div class="section-header">
+      <h2 class="section-title">
+        <span>🌐</span> Registered Microservices
+      </h2>
+      <button class="btn btn-secondary" onclick="refreshServices()">
+        <span>🔄 Refresh Status</span>
+      </button>
+    </div>
+
+    <div class="services-grid" id="services-container">
+      <!-- Auth Service -->
+      <div class="service-card">
+        <div>
+          <div class="service-header">
+            <div class="service-name">
+              <span>🔐</span> AUTH-SERVICE
+            </div>
+            <span class="service-port">Port 8081</span>
+          </div>
+          <div class="service-desc">
+            Issues signed JWT tokens for passengers & drivers, verifies session claims.
+          </div>
+          <div class="route-pill">
+            <span class="route-path">/auth/**</span>
+            <span class="route-target">lb://AUTH-SERVICE</span>
+          </div>
+        </div>
+        <div class="service-footer">
+          <span class="auth-badge public">PUBLIC ACCESS</span>
+          <span style="color: var(--accent-emerald);">● Online</span>
+        </div>
+      </div>
+
+      <!-- Driver Service -->
+      <div class="service-card">
+        <div>
+          <div class="service-header">
+            <div class="service-name">
+              <span>🚗</span> DRIVER-SERVICE
+            </div>
+            <span class="service-port">Port 8082</span>
+          </div>
+          <div class="service-desc">
+            Manages real-time driver state, coordinates (lat/lng), and availability in PostgreSQL.
+          </div>
+          <div class="route-pill">
+            <span class="route-path">/drivers/**</span>
+            <span class="route-target">lb://DRIVER-SERVICE</span>
+          </div>
+        </div>
+        <div class="service-footer">
+          <span class="auth-badge protected">BEARER JWT REQUIRED</span>
+          <span style="color: var(--accent-emerald);">● Online</span>
+        </div>
+      </div>
+
+      <!-- Ride Service -->
+      <div class="service-card">
+        <div>
+          <div class="service-header">
+            <div class="service-name">
+              <span>📍</span> RIDE-SERVICE
+            </div>
+            <span class="service-port">Port 8083</span>
+          </div>
+          <div class="service-desc">
+            Orchestrates trip bookings, driver dispatching via Feign client, and fare settlement.
+          </div>
+          <div class="route-pill">
+            <span class="route-path">/rides/**</span>
+            <span class="route-target">lb://RIDE-SERVICE</span>
+          </div>
+        </div>
+        <div class="service-footer">
+          <span class="auth-badge protected">BEARER JWT REQUIRED</span>
+          <span style="color: var(--accent-emerald);">● Online</span>
+        </div>
+      </div>
+
+      <!-- Payment Service -->
+      <div class="service-card">
+        <div>
+          <div class="service-header">
+            <div class="service-name">
+              <span>💳</span> PAYMENT-SERVICE
+            </div>
+            <span class="service-port">Port 8084</span>
+          </div>
+          <div class="service-desc">
+            Zero-knowledge payment processing with 256-bit AES Digital Envelope Encryption.
+          </div>
+          <div class="route-pill">
+            <span class="route-path">/payments/**</span>
+            <span class="route-target">lb://PAYMENT-SERVICE</span>
+          </div>
+        </div>
+        <div class="service-footer">
+          <span class="auth-badge protected">BEARER JWT REQUIRED</span>
+          <span style="color: var(--accent-emerald);">● Online</span>
+        </div>
+      </div>
+
+      <!-- Eureka Server -->
+      <div class="service-card">
+        <div>
+          <div class="service-header">
+            <div class="service-name">
+              <span>🔭</span> EUREKA-SERVER
+            </div>
+            <span class="service-port">Port 8761</span>
+          </div>
+          <div class="service-desc">
+            Netflix Eureka service registry for client-side discovery and heartbeats.
+          </div>
+          <div class="route-pill">
+            <span class="route-path">/eureka/**</span>
+            <span class="route-target">http://localhost:8761</span>
+          </div>
+        </div>
+        <div class="service-footer">
+          <span class="auth-badge public">PUBLIC ACCESS</span>
+          <a href="http://localhost:8761" target="_blank" style="color: var(--accent-cyan); text-decoration: none;">Dashboard ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live API Testing Playground -->
+    <div class="playground-section">
+      <div class="section-header" style="margin-bottom: 0.5rem;">
+        <h2 class="section-title">
+          <span>🧪</span> Live API Gateway Test Console
+        </h2>
+        <span style="font-size: 0.8125rem; color: var(--text-muted);">
+          Requests execute live through <code class="code-text">http://localhost:8080</code>
+        </span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">
+        Follow the sequential flow below to authenticate, check available drivers, book a ride, and settle the payment through the gateway.
+      </p>
+
+      <div class="playground-grid">
+        <!-- Interactive Controls -->
+        <div>
+          <!-- Step 1: Login -->
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-title">
+                <span class="step-num">1</span>
+                <span>Authenticate Passenger</span>
+              </div>
+              <span class="code-text" style="color: var(--accent-cyan);">POST /auth/login</span>
+            </div>
+            <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              Logs in with demo user (<code class="code-text">passenger</code> / <code class="code-text">123</code>) to obtain a signed JWT token.
+            </p>
+            <button class="btn btn-primary" id="btn-login" onclick="executeLogin()">
+              <span>🔑 Authenticate & Get Token</span>
+            </button>
+          </div>
+
+          <!-- Step 2: Available Drivers -->
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-title">
+                <span class="step-num">2</span>
+                <span>Fetch Available Drivers</span>
+              </div>
+              <span class="code-text" style="color: var(--accent-amber);">GET /drivers/available</span>
+            </div>
+            <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              Gateway inspects Bearer JWT, injects <code class="code-text">X-Auth-User</code>, and queries Driver Service.
+            </p>
+            <button class="btn btn-secondary" id="btn-drivers" onclick="executeGetDrivers()" disabled>
+              <span>🚗 Get Drivers</span>
+            </button>
+          </div>
+
+          <!-- Step 3: Book Ride -->
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-title">
+                <span class="step-num">3</span>
+                <span>Book a Ride</span>
+              </div>
+              <span class="code-text" style="color: #c084fc;">POST /rides/book</span>
+            </div>
+            <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              Ride Service finds an available driver, sets driver to BUSY, and generates accepted Ride record.
+            </p>
+            <button class="btn btn-secondary" id="btn-book" onclick="executeBookRide()" disabled>
+              <span>🚕 Book Ride (₹180.00)</span>
+            </button>
+          </div>
+
+          <!-- Step 4: Complete Ride -->
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-title">
+                <span class="step-num">4</span>
+                <span>Complete Ride & Encrypt Payment</span>
+              </div>
+              <span class="code-text" style="color: var(--accent-emerald);">POST /rides/{id}/complete</span>
+            </div>
+            <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              Sets ride to COMPLETED, frees driver, and executes AES-256 Envelope Encryption payment.
+            </p>
+            <button class="btn btn-secondary" id="btn-complete" onclick="executeCompleteRide()" disabled>
+              <span>💳 Settle Payment</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Output Screen -->
+        <div class="console-panel">
+          <div class="console-header">
+            <div class="console-dots">
+              <div class="dot dot-red"></div>
+              <div class="dot dot-yellow"></div>
+              <div class="dot dot-green"></div>
+            </div>
+            <div class="console-title" id="console-title">Ready for execution</div>
+            <button class="btn btn-secondary" style="padding: 0.2rem 0.6rem; font-size: 0.75rem;" onclick="clearConsole()">Clear</button>
+          </div>
+          <div class="console-body" id="console-output">// UrbanGlide API Gateway Live Console
+// Click 'Authenticate & Get Token' on Step 1 to begin.
+</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Complete Routes Table -->
+    <div class="section-header">
+      <h2 class="section-title">
+        <span>📋</span> API Gateway Route Table
+      </h2>
+      <a href="/actuator/gateway/routes" target="_blank" class="badge" style="text-decoration: none; color: var(--text-main);">
+        <span>View Actuator JSON ↗</span>
+      </a>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Route ID</th>
+            <th>Incoming Path Pattern</th>
+            <th>Target URI</th>
+            <th>Gateway Filter</th>
+            <th>Access Policy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>auth-service</strong></td>
+            <td><span class="code-text" style="color: var(--accent-cyan);">/auth/**</span></td>
+            <td><span class="code-text">lb://AUTH-SERVICE</span></td>
+            <td><span style="color: var(--text-muted);">None (Direct Proxy)</span></td>
+            <td><span class="auth-badge public">Open</span></td>
+          </tr>
+          <tr>
+            <td><strong>driver-service</strong></td>
+            <td><span class="code-text" style="color: var(--accent-cyan);">/drivers/**</span></td>
+            <td><span class="code-text">lb://DRIVER-SERVICE</span></td>
+            <td><span class="code-text" style="color: var(--accent-amber);">AuthenticationFilter</span></td>
+            <td><span class="auth-badge protected">JWT Bearer</span></td>
+          </tr>
+          <tr>
+            <td><strong>ride-service</strong></td>
+            <td><span class="code-text" style="color: var(--accent-cyan);">/rides/**</span></td>
+            <td><span class="code-text">lb://RIDE-SERVICE</span></td>
+            <td><span class="code-text" style="color: var(--accent-amber);">AuthenticationFilter</span></td>
+            <td><span class="auth-badge protected">JWT Bearer</span></td>
+          </tr>
+          <tr>
+            <td><strong>payment-service</strong></td>
+            <td><span class="code-text" style="color: var(--accent-cyan);">/payments/**</span></td>
+            <td><span class="code-text">lb://PAYMENT-SERVICE</span></td>
+            <td><span class="code-text" style="color: var(--accent-amber);">AuthenticationFilter</span></td>
+            <td><span class="auth-badge protected">JWT Bearer</span></td>
+          </tr>
+          <tr>
+            <td><strong>eureka-server</strong></td>
+            <td><span class="code-text" style="color: var(--accent-cyan);">/eureka/**</span></td>
+            <td><span class="code-text">http://localhost:8761</span></td>
+            <td><span style="color: var(--text-muted);">None (Direct Proxy)</span></td>
+            <td><span class="auth-badge public">Open</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      UrbanGlide Distributed Architecture &bull; Built with Spring Cloud Gateway, Eureka Service Discovery & PostgreSQL
+    </footer>
+  </div>
+
+  <script>
+    let currentToken = null;
+    let currentRideId = null;
+
+    function logToConsole(title, data, isError = false) {
+      document.getElementById('console-title').innerText = title;
+      const body = document.getElementById('console-body');
+      const time = new Date().toLocaleTimeString();
+      const formatted = typeof data === 'object' ? JSON.stringify(data, null, 2) : data;
+      document.getElementById('console-output').innerHTML = 
+        `<span style="color: var(--text-muted);">[${time}] ${title}</span>\n\n` +
+        `<span style="color: ${isError ? 'var(--accent-rose)' : '#38bdf8'};">${formatted}</span>`;
+    }
+
+    function clearConsole() {
+      document.getElementById('console-output').innerText = "// Console cleared. Ready for input.";
+      document.getElementById('console-title').innerText = "Idle";
+    }
+
+    // Step 1: Login
+    async function executeLogin() {
+      try {
+        logToConsole("Authenticating with Gateway...", "POST /auth/login...");
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'passenger', password: '123' })
+        });
+        const data = await res.json();
+        if (res.ok && data.token) {
+          currentToken = data.token;
+          logToConsole("✅ Step 1 Success: JWT Token Issued", data);
+          document.getElementById('btn-drivers').disabled = false;
+          document.getElementById('btn-book').disabled = false;
+        } else {
+          logToConsole("❌ Login Failed", data, true);
+        }
+      } catch (err) {
+        logToConsole("❌ Network Error", err.message, true);
+      }
+    }
+
+    // Step 2: Fetch Drivers
+    async function executeGetDrivers() {
+      if (!currentToken) return alert("Please authenticate first in Step 1!");
+      try {
+        logToConsole("Fetching Available Drivers...", "GET /drivers/available with Bearer JWT...");
+        const res = await fetch('/drivers/available', {
+          headers: { 'Authorization': `Bearer ${currentToken}` }
+        });
+        const data = await res.json();
+        logToConsole("✅ Step 2 Success: Available Drivers Found", data);
+      } catch (err) {
+        logToConsole("❌ Error Fetching Drivers", err.message, true);
+      }
+    }
+
+    // Step 3: Book Ride
+    async function executeBookRide() {
+      if (!currentToken) return alert("Please authenticate first in Step 1!");
+      try {
+        logToConsole("Booking Ride...", "POST /rides/book...");
+        const res = await fetch('/rides/book', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${currentToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ fare: 180.0 })
+        });
+        const data = await res.json();
+        if (res.ok && data.id) {
+          currentRideId = data.id;
+          logToConsole(`✅ Step 3 Success: Ride #${currentRideId} Accepted`, data);
+          document.getElementById('btn-complete').disabled = false;
+          document.getElementById('btn-complete').innerText = `💳 Settle Ride #${currentRideId} Payment`;
+        } else {
+          logToConsole("❌ Booking Failed", data, true);
+        }
+      } catch (err) {
+        logToConsole("❌ Error Booking Ride", err.message, true);
+      }
+    }
+
+    // Step 4: Complete Ride & Settle Payment
+    async function executeCompleteRide() {
+      if (!currentRideId) return alert("Please book a ride first in Step 3!");
+      try {
+        logToConsole(`Settling Ride #${currentRideId} & Processing Payment...`, `POST /rides/${currentRideId}/complete...`);
+        const res = await fetch(`/rides/${currentRideId}/complete`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${currentToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ paymentSource: 'VISA-4242-ENVELOPE-SECRET' })
+        });
+        const data = await res.json();
+        logToConsole("✅ Step 4 Success: Trip Completed & Payment Encrypted", data);
+      } catch (err) {
+        logToConsole("❌ Error Completing Ride", err.message, true);
+      }
+    }
+
+    // Refresh dynamic services
+    async function refreshServices() {
+      try {
+        const res = await fetch('/api/gateway/services');
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('services-count').innerText = data.totalServices || 5;
+          logToConsole("Refreshed Eureka Microservice Registry", data);
+        }
+      } catch (e) {
+        console.log("Status refresh skipped:", e);
+      }
+    }
+
+    // Auto load services count on start
+    refreshServices();
+  </script>
+</body>
+</html>
