@@ -13,6 +13,7 @@ A Spring Boot & Spring Cloud microservices architecture for ride-sharing with Eu
 | **Auth Service** | `8081` | JWT Token generation and credential validation |
 | **Driver Service** | `8082` | Driver state management & location tracking (PostgreSQL) |
 | **Ride Service** | `8083` | Ride booking, dispatching, and completion orchestration (PostgreSQL) |
+| **Penalty Sidecar** | `8093` | Companion sidecar to Ride Service for fault penalties, next-ride customer discounts & driver bonuses |
 | **Payment Service** | `8084` | 256-bit AES Envelope Encryption payment processing (PostgreSQL) |
 
 ---
@@ -95,6 +96,26 @@ curl -X POST http://localhost:8080/rides/{rideId}/complete \
   -H "Authorization: Bearer <TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"paymentSource": "VISA-4242-SECRET"}'
+```
+
+### 5. Cancel Ride & Evaluate Penalties/Rewards via Sidecar (Protected)
+```bash
+# Driver fault -> driver penalty + customer next-ride discount (auto-applied on next /rides/book)
+curl -X POST http://localhost:8080/rides/{rideId}/cancel \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"faultBy": "DRIVER", "reason": "DRIVER_CANCELLED"}'
+
+# Customer fault -> customer penalty + driver compensation benefit
+curl -X POST http://localhost:8080/rides/{rideId}/cancel \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"faultBy": "CUSTOMER", "reason": "CUSTOMER_NO_SHOW"}'
+
+# View customer credits, driver benefits & penalty log
+curl -X GET http://localhost:8080/rides/credits -H "Authorization: Bearer <TOKEN>"
+curl -X GET http://localhost:8080/rides/drivers/1/benefits -H "Authorization: Bearer <TOKEN>"
+curl -X GET http://localhost:8080/rides/penalties -H "Authorization: Bearer <TOKEN>"
 ```
 
 ---
